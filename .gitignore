@@ -1,0 +1,11 @@
+# 构建/IDE
+.gradle/
+build/
+local.properties
+.kotlin/
+.idea/
+*.iml
+# APP_SECRET 只在 local.properties 里放，绝不入库
+
+# 本机开发代理日志
+tools/*.log

@@ -1,0 +1,6 @@
+<resources>
+    <!-- 冷启动防白屏：窗口底色与页面一致（Android 12+ 另有 splash 背景/图标见 values-v31） -->
+    <style name="Theme.Vinylla" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@drawable/splash_bg</item>
+    </style>
+</resources>

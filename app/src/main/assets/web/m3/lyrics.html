@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="theme-color" content="#F9F9FF"/>
+<style>html,body{background:#F9F9FF;}</style>
+<meta content="width=960, initial-scale=1.0" name="viewport"/>
+<title>VINYLLA TV — 歌词</title>
+<link rel="stylesheet" href="fonts/fonts.css"/>
+<link rel="stylesheet" href="type-scale.css"/>
+
+<style>
+html, body { width:960px; height:540px; margin:0; padding:0; overflow:hidden; background:#f9f9ff;
+  font-family:'Outfit','Noto Sans SC','Microsoft YaHei','Droid Sans Fallback',sans-serif; }
+#viewport { width:960px; height:540px; overflow:hidden; position:relative; }
+#stage { width:1920px; height:1080px; transform:scale(.5); transform-origin:top left; overflow:hidden; }
+#stage [data-focused="true"] { outline: 4px solid #7C8BFF !important; outline-offset: 4px !important; box-shadow: 0 0 0 2px #FFFFFF, 0 0 12px 4px rgba(124,139,255,.60) !important; }
+#rail nav > a[data-focused="true"], #stage footer button[data-focused="true"], #kbd-panel .kbd-key[data-focused="true"], #stage .filter-chip[data-focused="true"], #stage button[data-ctl][data-focused="true"], #stage button[data-act][data-focused="true"], #stage #ly-back[data-focused="true"] { transform: scale(1.04); transform-origin: center; }
+#ly-track { position:relative; height:100%; }
+#ly-inner { will-change: transform; transition: transform 480ms cubic-bezier(.22,1,.36,1); }
+.ly-line { font-size:34px; line-height:56px; color:#8a93a6; font-weight:600; opacity:.55; transition:opacity 300ms, font-size 300ms; }
+.ly-line.cur { font-size:52px; line-height:64px; color:#121c2d; opacity:1; }
+.ly-line.near { opacity:.8; }
+</style>
+<link rel="stylesheet" href="tailwind.build.lyrics.css"/>
+</head>
+<body data-page="lyrics" class="bg-surface text-on-surface antialiased">
+<div id="viewport"><div id="stage">
+<div class="w-[1920px] h-[1080px] bg-surface flex overflow-hidden relative">
+  <div class="w-[220px] h-full flex-shrink-0 bg-surface-container-low flex flex-col p-6">
+    <div class="flex items-center gap-2 px-1 mb-10">
+      <div class="w-[28px] h-[28px] rounded-full bg-primary text-on-primary flex items-center justify-center">
+        <span class="material-symbols-outlined" style="font-size:18px">album</span>
+      </div>
+      <div class="flex flex-col">
+        <span class="text-primary" style="font-size:20px;letter-spacing:.02em;text-transform:uppercase;font-weight:700;white-space:nowrap">VINYLLA TV</span>
+        <span class="font-label-sm text-label-sm text-on-surface-variant">Hi-Fi Music</span>
+      </div>
+    </div>
+    <a id="ly-back" class="flex items-center gap-3 bg-primary text-on-primary rounded-full px-4 py-3 min-h-[48px] font-label-lg" data-focusable tabindex="-1">
+      <span class="material-symbols-outlined">arrow_back</span><span>返回播放页</span>
+    </a>
+  </div>
+
+  <main class="flex-1 h-full flex flex-col px-16 py-10 gap-6">
+    <div class="flex items-center justify-between">
+      <div>
+        <div id="ly-title" class="font-headline-lg text-headline-lg">—</div>
+        <div id="ly-meta" class="font-label-lg text-label-lg text-on-surface-variant">—</div>
+      </div>
+      <span id="ly-quality" class="font-label-sm text-label-sm px-4 py-2 rounded-full bg-surface-container">无损 320k</span>
+    </div>
+    <div id="ly-track" class="flex-1 overflow-hidden relative flex items-start justify-center">
+      <div id="ly-inner" class="flex flex-col items-center gap-2 pt-[380px]"></div>
+    </div>
+  </main>
+</div>
+</div></div>
+
+<script src="../js/native-bridge.js"></script>
+<script src="../js/nav.js"></script>
+<script src="../js/keys.js"></script>
+<script src="../js/app.js"></script>
+<script src="lyrics.js"></script>
+</body>
+</html>
+
+

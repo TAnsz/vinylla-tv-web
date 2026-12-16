@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta name="theme-color" content="#F9F9FF"/>
+<style>html,body{background:#F9F9FF;}</style>
+<meta content="width=960, initial-scale=1.0" name="viewport"/>
+<title>VINYLLA TV - 排行榜</title>
+
+<link href="fonts/fonts.css" rel="stylesheet"/>
+<link rel="stylesheet" href="type-scale.css"/>
+<style>
+    body { margin:0; padding:0; font-family:'Plus Jakarta Sans','Noto Sans SC','Microsoft YaHei','Droid Sans Fallback',sans-serif; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24; }
+    .ambient-canvas { background-color:#f9f9ff; background-image: radial-gradient(circle at 82% 12%, rgba(83,99,247,0.08) 0%, transparent 45%), radial-gradient(circle at 22% 78%, rgba(99,249,235,0.08) 0%, transparent 40%); }
+    .tv-card { box-shadow: 0 2px 8px rgba(18,28,45,0.10), inset 0 1px 0 rgba(255,255,255,0.9); border-radius: 20px; }
+.now-playing-bar { border-top-left-radius: 20px; border-top-right-radius: 20px; box-shadow: 0 -2px 8px rgba(18,28,45,0.08), inset 0 1px 0 rgba(255,255,255,0.9); }
+/* 11 个榜一屏放不下：列表区当滚动容器，按 key 算 offset（同歌单 grid；#chart-list 的 id 运行时会被 charts.js 改成 rows） */
+#chart-list, #rows { max-height: 820px; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; position: relative; padding: 20px; margin: -20px; box-sizing: border-box; }
+#chart-list::-webkit-scrollbar, #rows::-webkit-scrollbar { width: 0; height: 0; }
+  </style>
+<style>
+/* 落地舞台（与 home 同一套）：设计 1920×1080 原样绘制，显式 scale(.5) → 960×540 */
+html, body { width: 960px; height: 540px; margin: 0; padding: 0; overflow: hidden; background: #f9f9ff;
+  font-family: 'Outfit','Noto Sans SC','Microsoft YaHei','Droid Sans Fallback',sans-serif; }
+#viewport { width: 960px; height: 540px; overflow: hidden; position: relative; }
+#stage { width: 1920px; height: 1080px; transform: scale(.5); transform-origin: top left; overflow: hidden; }
+/* min-h-screen 在 540 视口里只有 540 → 舞台内按设计稿 1080 算 */
+#stage .min-h-screen { min-height: 1080px !important; }
+#stage [data-focused="true"] { outline: 4px solid #7C8BFF !important; outline-offset: 4px !important; box-shadow: 0 0 0 2px #FFFFFF, 0 0 12px 4px rgba(124,139,255,.60) !important; }
+#rail nav > a[data-focused="true"], #stage footer button[data-focused="true"], #kbd-panel .kbd-key[data-focused="true"], #stage .filter-chip[data-focused="true"], #stage button[data-ctl][data-focused="true"], #stage button[data-act][data-focused="true"], #stage #ly-back[data-focused="true"] { transform: scale(1.04); transform-origin: center; }
+#stage .is-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 60px 0; }
+</style>
+<link rel="stylesheet" href="tailwind.build.charts.css"/>
+</head>
+<body data-page="charts" class="ambient-canvas text-on-surface font-body-md text-body-md antialiased selection:bg-primary selection:text-on-primary overflow-x-hidden">
+<div id="viewport"><div id="stage">
+<aside class="fixed left-0 top-0 h-full w-[220px] flex flex-col justify-between p-6 z-40 bg-surface-container-low">
+<div class="flex flex-col gap-space-lg">
+<div class="flex flex-col gap-1 px-2 pt-2">
+<span class="font-headline-sm text-headline-sm text-on-surface tracking-tight whitespace-nowrap">VINYLLA TV</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Hi-Fi Music</span>
+</div>
+<nav aria-label="主导航" class="flex flex-col gap-2">
+<a class="flex items-center gap-3 text-on-surface-variant rounded-full px-4 py-3 font-label-lg text-label-lg hover:bg-surface-container focus:ring-4 focus:ring-primary focus:ring-offset-4 transition-colors" href="#" data-nav="home"><span class="material-symbols-outlined">home</span><span>首页</span></a>
+<a aria-current="page" class="flex items-center gap-3 bg-primary text-on-primary rounded-full px-4 py-3 font-label-lg text-label-lg focus:ring-4 focus:ring-primary focus:ring-offset-4 transition-colors" href="#" data-nav="hot"><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">local_fire_department</span><span>热门单曲</span></a>
+<a class="flex items-center gap-3 text-on-surface-variant rounded-full px-4 py-3 font-label-lg text-label-lg hover:bg-surface-container focus:ring-4 focus:ring-primary focus:ring-offset-4 transition-colors" href="#" data-nav="playlist"><span class="material-symbols-outlined">queue_music</span><span>歌单</span></a>
+<a class="flex items-center gap-3 text-on-surface-variant rounded-full px-4 py-3 font-label-lg text-label-lg hover:bg-surface-container focus:ring-4 focus:ring-primary focus:ring-offset-4 transition-colors" href="#" data-nav="search"><span class="material-symbols-outlined">search</span><span>搜索</span></a>
+<a class="flex items-center gap-3 text-on-surface-variant rounded-full px-4 py-3 font-label-lg text-label-lg hover:bg-surface-container focus:ring-4 focus:ring-primary focus:ring-offset-4 transition-colors" href="#" data-nav="settings"><span class="material-symbols-outlined">settings</span><span>设置</span></a>
+</nav>
+</div>
+<div class="rail-status px-3 py-2 flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary-container inline-block"></span>
+<span>24-bit / 96kHz</span>
+</div>
+</aside>
+<main class="ml-[220px] px-margin pt-margin pb-36 min-h-screen">
+<div class="max-w-[1560px] mx-auto flex flex-col gap-space-lg">
+<header class="flex items-baseline justify-between">
+<h1 class="font-headline-xl text-headline-xl text-on-surface">排行榜</h1>
+<span class="font-label-lg text-label-lg text-on-surface-variant">每日 08:00 更新</span>
+</header>
+<section aria-label="音乐排行榜列表" id="chart-list" class="flex flex-col gap-space-md">
+<button class="chart-row w-full bg-surface-container p-space-md flex items-center justify-between gap-gutter text-left transition-transform focus:outline-none" type="button" data-idx="0" data-board="26">
+<div class="flex items-center gap-space-md min-w-0 flex-1">
+<img class="w-16 h-16 rounded-xl object-cover flex-shrink-0" src="img/c1.jpg" onerror="this.style.display='none'"/>
+<div class="flex flex-col gap-1 min-w-0 flex-1">
+<div class="flex items-center gap-3">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">热歌榜</h2>
+</div>
+<div class="flex items-center gap-space-lg text-on-surface-variant font-body-sm text-body-sm truncate">
+<span class="truncate"><strong class="text-primary font-semibold mr-1.5">1</strong>悬溺 · 葛东琪</span>
+<span class="truncate"><strong class="text-on-surface font-semibold mr-1.5">2</strong>乌梅子酱 · 李荣浩</span>
+<span class="truncate"><strong class="text-on-surface font-semibold mr-1.5">3</strong>如果爱忘了 · 汪苏泷 / 单依纯</span>
+</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-primary text-3xl flex-shrink-0">chevron_right</span>
+</button>
+<button class="chart-row tv-card w-full bg-surface-container p-space-md flex items-center justify-between gap-gutter text-left hover:bg-surface-container-high focus:outline-none transition-colors" type="button" data-idx="1" data-board="4">
+<div class="flex items-center gap-space-md min-w-0 flex-1">
+<img class="w-16 h-16 rounded-xl object-cover flex-shrink-0" src="img/c2.jpg" onerror="this.style.display='none'"/>
+<div class="flex flex-col gap-1 min-w-0 flex-1">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">流行榜</h2>
+<div class="flex items-center gap-space-lg text-on-surface-variant font-body-sm text-body-sm truncate">
+<span class="truncate"><strong class="text-primary font-semibold mr-1.5">1</strong>诺言 · 郭有才</span>
+<span class="truncate"><strong class="text-on-surface font-semibold mr-1.5">2</strong>在加纳共和国离婚 · 菲道尔 / 大颖</span>
+<span class="truncate"><strong class="text-on-surface font-semibold mr-1.5">3</strong>纯妹妹 · 单依纯</span>
+</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-3xl flex-shrink-0">chevron_right</span>
+</button>
+<button class="chart-row tv-card w-full bg-surface-container p-space-md flex items-center justify-between gap-gutter text-left hover:bg-surface-container-high focus:outline-none transition-colors" type="button" data-idx="2" data-board="28">
+<div class="flex items-center gap-space-md min-w-0 flex-1">
+<img class="w-16 h-16 rounded-xl object-cover flex-shrink-0" src="img/c3.jpg" onerror="this.style.display='none'"/>
+<div class="flex flex-col gap-1 min-w-0 flex-1">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">网络榜</h2>
+<div class="flex items-center gap-space-lg text-on-surface-variant font-body-sm text-body-sm truncate">
+<span class="truncate"><strong class="text-primary font-semibold mr-1.5">1</strong>罗刹海市 · 刀郎</span>
+<span class="truncate"><strong class="text-on-surface font-semibold mr-1.5">2</strong>向云端 · 小霞 / 海洋Bo</span>
+<span class="truncate"><strong class="text-on-surface font-semibold mr-1.5">3</strong>奢香夫人 · 凤凰传奇</span>
+</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-3xl flex-shrink-0">chevron_right</span>
+</button>
+<button class="chart-row tv-card w-full bg-surface-container p-space-md flex items-center justify-between gap-gutter text-left hover:bg-surface-container-high focus:outline-none transition-colors" type="button" data-idx="3" data-board="60">
+<div class="flex items-center gap-space-md min-w-0 flex-1">
+<img class="w-16 h-16 rounded-xl object-cover flex-shrink-0" src="img/c4.jpg" onerror="this.style.display='none'"/>
+<div class="flex flex-col gap-1 min-w-0 flex-1">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">抖音榜</h2>
+<div class="flex items-center gap-space-lg text-on-surface-variant font-body-sm text-body-sm truncate">
+<span class="truncate"><strong class="text-primary font-semibold mr-1.5">1</strong>Espresso · Sabrina Carpenter</span>
+<span class="truncate"><strong class="text-on-surface font-semibold mr-1.5">2</strong>Birds of a Feather · Billie Eilish</span>
+<span class="truncate"><strong class="text-on-surface font-semibold mr-1.5">3</strong>Die With A Smile · Lady Gaga / Bruno Mars</span>
+</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-3xl flex-shrink-0">chevron_right</span>
+</button>
+<button class="chart-row tv-card w-full bg-surface-container p-space-md flex items-center justify-between gap-gutter text-left hover:bg-surface-container-high focus:outline-none transition-colors" type="button" data-idx="4" data-board="5">
+<div class="flex items-center gap-space-md min-w-0 flex-1">
+<img class="w-16 h-16 rounded-xl object-cover flex-shrink-0" src="img/p1.jpg" onerror="this.style.display='none'"/>
+<div class="flex flex-col gap-1 min-w-0 flex-1">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">内地榜</h2>
+<div class="flex items-center gap-space-lg text-on-surface-variant font-body-sm text-body-sm truncate">
+<span class="truncate"><strong class="text-primary font-semibold mr-1.5">1</strong>兰亭序 · 周杰伦</span>
+<span class="truncate"><strong class="text-on-surface font-semibold mr-1.5">2</strong>赤伶 · HITA</span>
+<span class="truncate"><strong class="text-on-surface font-semibold mr-1.5">3</strong>牵丝戏 · 银临 / Aki阿杰</span>
+</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-3xl flex-shrink-0">chevron_right</span>
+</button>
+</section>
+</div>
+</main>
+<footer class="now-playing-bar fixed bottom-0 left-[220px] right-0 bg-surface-container px-margin py-4 z-30 flex items-center justify-between gap-gutter">
+<div class="flex items-center gap-4 min-w-[280px]">
+<img class="w-14 h-14 rounded-xl object-cover flex-shrink-0" id="np-cover" src="img/now.jpg" onerror="this.style.display='none'"/>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface" id="np-title">未在播放</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant" id="np-artist">—</span>
+</div>
+</div>
+<div class="flex items-center gap-4 flex-1 max-w-2xl">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums" id="np-elapsed">00:00</span>
+<div class="relative flex-1 h-1.5 bg-outline-variant rounded-full overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-0 bg-primary rounded-full" id="np-fill"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums" id="np-total">00:00</span>
+</div>
+<div class="flex items-center gap-3">
+<button aria-label="上一首" class="w-11 h-11 rounded-full bg-surface-container-low text-on-surface flex items-center justify-center hover:bg-surface-container-high focus:ring-4 focus:ring-primary focus:ring-offset-4 focus:outline-none transition-colors" type="button" data-ctl="prev"><span class="material-symbols-outlined">skip_previous</span></button>
+<button aria-label="播放或暂停" class="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center hover:bg-primary-container focus:ring-4 focus:ring-primary focus:ring-offset-4 focus:outline-none transition-colors" type="button" data-ctl="toggle"><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">play_arrow</span></button>
+<button aria-label="下一首" class="w-11 h-11 rounded-full bg-surface-container-low text-on-surface flex items-center justify-center hover:bg-surface-container-high focus:ring-4 focus:ring-primary focus:ring-offset-4 focus:outline-none transition-colors" type="button" data-ctl="next"><span class="material-symbols-outlined">skip_next</span></button>
+</div>
+</footer>
+</div></div>
+<script src="../js/native-bridge.js"></script>
+<script src="../js/nav.js"></script>
+<script src="../js/keys.js"></script>
+<script src="../js/app.js"></script>
+<script src="m3-rail.js"></script>
+<script src="charts.js"></script>
+</body></html>

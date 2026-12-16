@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta name="theme-color" content="#F9F9FF"/>
+<style>html,body{background:#F9F9FF;}</style>
+<meta content="width=960, initial-scale=1.0" name="viewport"/>
+<title>VINYLLA TV — 语音搜索结果</title>
+<link rel="stylesheet" href="fonts/fonts.css"/>
+<link rel="stylesheet" href="type-scale.css"/>
+<link rel="stylesheet" href="detail.css"/>
+<style>
+#vs-main { padding: 56px 96px 32px; gap: 20px; height: 1080px; box-sizing: border-box; }
+#vs-bar { display:flex; align-items:center; justify-content:space-between; width:100%; box-sizing:border-box;
+  background:#e8eeff; border:2px solid #c5c5d8; border-radius:999px; padding:18px 32px; }
+#vs-bar .left { display:flex; align-items:center; gap:20px; min-width:0; }
+#vs-mic { width:48px; height:48px; border-radius:999px; background:#dfe0ff; color:#5B6BFF; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+#vs-mic .material-symbols-outlined { font-size:28px; font-variation-settings:'FILL' 1; }
+#vs-query { font-size:36px; line-height:46px; font-weight:600; letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#vs-badge { background:#63f9eb; color:#00201d; padding:8px 20px; border-radius:999px; font-size:22px; line-height:28px; font-weight:600; white-space:nowrap; flex-shrink:0; }
+#vs-headline { margin:0; padding:0 16px; font-size:24px; line-height:34px; color:#5a6478; }
+#vs-list { background:#eef0ff; border:1px solid #c5c5d8; border-radius:12px; padding:24px; gap:20px; box-sizing:border-box; }
+#vs-list .lp-row { background:#ffffff; border-radius:12px; height:92px; }
+#vs-foot { text-align:center; font-size:24px; line-height:34px; color:#5a6478; padding-top:6px; }
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+<main id="vs-main" class="lp-main">
+  <div id="vs-bar">
+    <div class="left"><div id="vs-mic"><span class="material-symbols-outlined">mic</span></div><span id="vs-query">—</span></div>
+    <span id="vs-badge">语音搜索</span>
+  </div>
+  <p id="vs-headline">正在搜索…</p>
+  <div id="vs-list" class="lp-list"></div>
+  <div id="vs-empty" class="lp-empty"><div class="big" id="vs-empty-big">没有找到相关歌曲</div><div id="vs-empty-sub"></div></div>
+  <div id="vs-foot">数字键 1–8 直接播放 · 确定键播放选中项 · 返回键取消</div>
+</main>
+</div></div>
+<script src="../js/native-bridge.js"></script>
+<script src="../js/nav.js"></script>
+<script src="../js/keys.js"></script>
+<script src="../js/app.js"></script>
+<script src="voice.js"></script>
+</body></html>

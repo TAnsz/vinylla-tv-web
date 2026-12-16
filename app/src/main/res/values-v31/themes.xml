@@ -1,0 +1,9 @@
+<resources>
+    <!-- Android 12+ 系统 SplashScreen：底色 #F9F9FF + 应用图标，冷启动不再白屏（取值与页面背景一致） -->
+    <style name="Theme.Vinylla" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@drawable/splash_bg</item>
+        <item name="android:windowSplashScreenBackground">#F9F9FF</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon_animated</item>
+        <item name="android:windowSplashScreenAnimationDuration">700</item>
+    </style>
+</resources>

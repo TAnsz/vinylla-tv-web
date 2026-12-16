@@ -1,0 +1,70 @@
+/* TV 字号下限表（八屏共用一份；设计 px 1:1 落 1080p 物理像素，sp = 设计 px ÷ 2）
+ *
+ * 设计稿的字阶是按网页尺度写的（body-md 20px=10sp、label-sm 14px=7sp），3 米外偏小。
+ * 按「TV 字号下限映射」整体抬高，只改字阶，不改布局数值：
+ *   headline-xl 56→60 | headline-lg 40→48 | headline-md 32→36 | headline-sm 26→28
+ *   title-lg 24→28 | title-md 20→28 | body-lg 24(不动) | body-md 20→24 | body-sm 18→24
+ *   label-lg 16→22 | label-sm 14→22
+ * 用 !important 压住 Tailwind 运行时生成的 .text-* 工具类（那些类同时带 line-height/字重/字距）；
+ * 我们只覆盖 font-size 与 line-height，字重/字距保留 Tailwind 原值；无 fontSize 配置的
+ * error/lyrics/settings 三页也能靠这份拿到字号与字重。
+ */
+.text-headline-xl { font-size: 68px !important; line-height: 80px !important; font-weight: 700; letter-spacing: -0.02em; }
+.text-headline-lg { font-size: 54px !important; line-height: 66px !important; font-weight: 700; letter-spacing: -0.015em; }
+.text-headline-md { font-size: 40px !important; line-height: 50px !important; font-weight: 600; letter-spacing: -0.01em; }
+.text-headline-sm { font-size: 32px !important; line-height: 42px !important; font-weight: 600; }
+.text-title-lg    { font-size: 32px !important; line-height: 40px !important; font-weight: 600; }
+.text-title-md    { font-size: 32px !important; line-height: 40px !important; font-weight: 600; }
+.text-body-lg     { font-size: 28px !important; line-height: 38px !important; font-weight: 400; }
+.text-body-md     { font-size: 26px !important; line-height: 36px !important; font-weight: 400; }
+.text-body-sm     { font-size: 26px !important; line-height: 36px !important; font-weight: 400; }
+.text-label-lg    { font-size: 26px !important; line-height: 34px !important; font-weight: 600; letter-spacing: .01em; }
+.text-label-sm    { font-size: 24px !important; line-height: 32px !important; font-weight: 600; letter-spacing: .02em; }
+
+/* 左栏底部状态块（次要状态文字，允许低于正文下限）：
+ * 字号抬到 22px 后 24-bit 无损输出在 172px rail 里折两行，且 m3-rail.js 把 aside 的 id 从
+ * rail-root 改成 rail、原 #rail-root 的 padding-bottom 失效 → 被常驻播放条压住。
+ * 处理：① 有播放条的页面 rail 让出 108px；② 状态块收成 14px 单行不折、不裁。 */
+#rail.rail-has-bar, #rail-root.rail-has-bar { padding-bottom: 108px; }
+.rail-status { padding-left: 10px !important; padding-right: 10px !important; gap: 8px !important; }
+.rail-status .text-label-sm { font-size: 14px !important; line-height: 20px !important; letter-spacing: 0 !important; white-space: nowrap !important; }
+.rail-status.font-label-sm, .rail-status .font-label-sm, .rail-status .text-label-sm { font-size: 14px !important; line-height: 20px !important; letter-spacing: 0 !important; white-space: nowrap !important; }
+/* ===== 左栏几何跟着字号同步放大（栏宽 220 不动）=====
+ * 字号 22 后原 54px 高的导航胶囊 + 8px 间距显得空。按设计稿占比放大：
+ * 导航项高 54→76、项间距 8→14、图标 24→30、品牌圆标 28→36、品牌块↔导航 40→44、
+ * 品牌两行间距 4→8、底部状态块 py 12→16（内容仍是 14px 单行不折）。
+ * 底栏三键 44/48→56（配 22px 字，底栏高度不变）；搜索键帽 48→52。 */
+#rail nav, #rail-root nav { gap: 14px !important; }
+#rail nav > a, #rail-root nav > a { min-height: 76px !important; padding: 22px 18px !important; gap: 14px !important; font-size: 22px !important; line-height: 30px !important; }
+#rail nav > a .material-symbols-outlined, #rail-root nav > a .material-symbols-outlined { font-size: 30px !important; }
+#rail .brand-logo, #rail #brand-icon, #rail-root #brand-icon { width: 36px !important; height: 36px !important; }
+#rail .brand-logo .material-symbols-outlined, #rail #brand-icon .material-symbols-outlined { font-size: 22px !important; }
+#rail #brand-row, #rail .px-1 { gap: 8px !important; padding-left: 0 !important; padding-right: 0 !important; }
+#rail .gap-10, #rail .gap-8, #rail .gap-space-lg { row-gap: 44px !important; }
+#rail .mb-10 { margin-bottom: 44px !important; }
+#rail .gap-1 { row-gap: 8px !important; }
+#rail .mt-1 { margin-top: 8px !important; }
+#rail .flex.flex-col:not([class*="gap-"]) { row-gap: 6px !important; }
+#rail .rail-status, #rail-root .rail-status { padding-top: 16px !important; padding-bottom: 16px !important; border-radius: 16px !important; }
+#stage footer button { min-width: 56px; min-height: 56px; }
+#kbd-panel .kbd-key { height: 52px !important; }
+
+/* ===== 焦点 / 选中 / 主按钮 三义分离 =====
+ * 焦点 = data-focused 的环 + 白内环 + 外发光 + 1.04 微放大（不改填充）
+ * 选中 = 浅底 + 主色字 + 左侧 4px 竖条（不再用实心蓝、不带环）
+ * 主按钮 = 实心主色（如「播放全部」），不带环。 */
+/* rail 当前项：空心 + 主色内缘 halo（透明底、细描边、主色字/图标），不带焦点环、不缩放 */
+#rail nav > a[aria-current="page"], #rail-root nav > a[aria-current="page"] {
+  background-color: transparent !important; color: #5B6BFF !important;
+  box-shadow: inset 0 0 0 2px rgba(91,107,255,.72), inset 0 0 10px 1px rgba(91,107,255,.18), 0 0 10px rgba(91,107,255,.16) !important;
+}
+#rail nav > a[aria-current="page"] .material-symbols-outlined,
+#rail-root nav > a[aria-current="page"] .material-symbols-outlined { color: #5B6BFF !important; }
+/* 设置页子导航当前项：原来的 1.5px 常驻描边环改成同样的选中态（无环） */
+.st-tab.on { background: #E4E9FF !important; color: #3345E0 !important; position: relative; box-shadow: none !important; }
+.st-tab.on::before {
+  content: ""; position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  width: 4px; height: 24px; border-radius: 2px; background: #5B6BFF;
+}
+/* DOM :focus 兜底：即使 WebView 把 DOM 焦点落在按钮上，Tailwind focus:ring-* 也不许再生效 */
+#stage :focus:not([data-focused="true"]) { outline: none !important; box-shadow: none !important; }

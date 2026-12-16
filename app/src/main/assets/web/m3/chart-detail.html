@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta name="theme-color" content="#F9F9FF"/>
+<style>html,body{background:#F9F9FF;}</style>
+<meta content="width=960, initial-scale=1.0" name="viewport"/>
+<title>VINYLLA TV — 榜单详情</title>
+<link rel="stylesheet" href="fonts/fonts.css"/>
+<link rel="stylesheet" href="type-scale.css"/>
+<link rel="stylesheet" href="detail.css"/>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+<div class="lp-wrap">
+<aside class="lp-aside">
+  <div class="lp-brand"><b>VINYLLA TV</b><span>Hi-Fi Music</span></div>
+  <button id="back" class="lp-back" data-focusable tabindex="-1" type="button"><span class="material-symbols-outlined">arrow_back</span><span>返回排行榜</span></button>
+</aside>
+<main class="lp-main">
+  <div class="lp-head"><h1 id="cd-name">榜单详情</h1><span class="lp-count" id="cd-count">—</span></div>
+  <div id="list" class="lp-list"></div>
+  <div id="empty" class="lp-empty"><div class="big" id="empty-big">取不到榜单</div><div id="empty-sub"></div></div>
+</main>
+</div>
+</div></div>
+<script src="../js/native-bridge.js"></script>
+<script src="../js/nav.js"></script>
+<script src="../js/keys.js"></script>
+<script src="../js/app.js"></script>
+<script src="chart-detail.js"></script>
+</body></html>

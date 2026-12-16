@@ -1,0 +1,35 @@
+/* 二级列表页共用样式（playlist-detail / chart-detail / voice / recent / diagnostic）
+   960×540 视口 + 1920×1080 舞台 scale(.5)；焦点环统一 [data-focused]。 */
+html, body { width:960px; height:540px; margin:0; padding:0; overflow:hidden; background:#f9f9ff; color:#121c2d;
+  font-family:'Outfit','Plus Jakarta Sans','Noto Sans SC','Microsoft YaHei','Droid Sans Fallback',sans-serif; }
+#viewport { width:960px; height:540px; overflow:hidden; position:relative; }
+#stage { width:1920px; height:1080px; transform:scale(.5); transform-origin:top left; overflow:hidden; }
+#stage [data-focused="true"] { outline:4px solid #7C8BFF !important; outline-offset:4px !important; box-shadow:0 0 0 2px #FFFFFF, 0 0 12px 4px rgba(124,139,255,.60) !important; }
+#stage button[data-focused="true"] { transform:scale(1.04); transform-origin:center; }
+.material-symbols-outlined { font-size:24px; line-height:1; }
+.lp-wrap { display:flex; width:1920px; height:1080px; }
+.lp-aside { width:220px; flex-shrink:0; background:#f2f4fb; padding:24px; display:flex; flex-direction:column; gap:48px; box-sizing:border-box; }
+.lp-brand { display:flex; flex-direction:column; gap:6px; }
+.lp-brand b { font-size:20px; letter-spacing:.02em; color:#5B6BFF; white-space:nowrap; }
+.lp-brand span { font-size:22px; line-height:28px; color:#5a6478; font-weight:600; }
+.lp-back { display:flex; align-items:center; gap:14px; background:#5B6BFF; color:#fff; border:none; border-radius:999px; padding:18px 20px; font-size:22px; line-height:30px; font-weight:600; cursor:pointer; font-family:inherit; }
+.lp-back .material-symbols-outlined { font-size:30px; }
+.lp-main { flex:1; min-width:0; padding:48px 64px 40px; display:flex; flex-direction:column; gap:20px; box-sizing:border-box; }
+.lp-head { display:flex; align-items:baseline; justify-content:space-between; gap:24px; }
+.lp-head h1 { margin:0; font-size:54px; line-height:66px; font-weight:700; letter-spacing:-.015em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.lp-count { font-size:24px; line-height:32px; font-weight:600; color:#5a6478; white-space:nowrap; }
+.lp-sub { font-size:22px; line-height:28px; color:#5a6478; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.lp-acts { display:flex; align-items:center; gap:16px; }
+.lp-act { display:inline-flex; align-items:center; justify-content:center; border-radius:999px; padding:12px 26px; font-size:22px; line-height:30px; font-weight:600; font-family:inherit; cursor:pointer; border:1px solid #c5c5d8; background:#eef0ff; color:#121c2d; white-space:nowrap; }
+.lp-act.primary { background:#5B6BFF; color:#fff; border-color:#5B6BFF; }
+.lp-list { flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; display:flex; flex-direction:column; gap:20px; padding:20px; box-sizing:border-box; scrollbar-width:none; position:relative; }
+.lp-list::-webkit-scrollbar { width:0; height:0; }
+.lp-row { display:flex; align-items:center; gap:20px; width:100%; height:92px; flex-shrink:0; padding:0 20px; border:none; border-radius:16px; background:#eef0ff; color:inherit; text-align:left; cursor:pointer; font-family:inherit; box-sizing:border-box; }
+.lp-row img { width:64px; height:64px; border-radius:12px; object-fit:cover; flex-shrink:0; background:#dfe8ff; }
+.lp-num { width:56px; text-align:center; font-size:28px; font-weight:700; color:#5B6BFF; opacity:.85; flex-shrink:0; }
+.lp-meta { display:flex; flex-direction:column; min-width:0; flex:1; gap:2px; }
+.lp-t { font-size:24px; line-height:32px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.lp-a { font-size:24px; line-height:32px; color:#5a6478; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.lp-d { font-size:24px; line-height:32px; color:#5a6478; flex-shrink:0; font-variant-numeric:tabular-nums; }
+.lp-empty { display:none; flex:1; align-items:center; justify-content:center; flex-direction:column; gap:12px; font-size:24px; line-height:34px; color:#5a6478; text-align:center; }
+.lp-empty .big { font-size:28px; line-height:38px; font-weight:600; color:#121c2d; }

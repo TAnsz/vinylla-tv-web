@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta name="theme-color" content="#F9F9FF"/>
+<style>html,body{background:#F9F9FF;}</style>
+<meta content="width=960, initial-scale=1.0" name="viewport"/>
+<title>VINYLLA TV — 歌单详情</title>
+<link rel="stylesheet" href="fonts/fonts.css"/>
+<link rel="stylesheet" href="type-scale.css"/>
+<link rel="stylesheet" href="detail.css"/>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+<div class="lp-wrap">
+<aside class="lp-aside">
+  <div class="lp-brand"><b>VINYLLA TV</b><span>Hi-Fi Music</span></div>
+  <button id="back" class="lp-back" data-focusable tabindex="-1" type="button"><span class="material-symbols-outlined">arrow_back</span><span>返回歌单</span></button>
+</aside>
+<main class="lp-main">
+  <div class="lp-head"><h1 id="pd-name">歌单详情</h1><span class="lp-count" id="pd-count">—</span></div>
+  <div id="acts" class="lp-acts">
+    <button id="pd-playall" class="lp-act primary" data-focusable tabindex="-1" data-nav-key="pd:acts:0" type="button">播放全部</button>
+    <button id="pd-enqueue" class="lp-act" data-focusable tabindex="-1" data-nav-key="pd:acts:1" type="button">加入当前列表</button>
+  </div>
+  <div id="list" class="lp-list"></div>
+  <div id="empty" class="lp-empty"><div class="big" id="empty-big">取不到歌单</div><div id="empty-sub"></div></div>
+</main>
+</div>
+</div></div>
+<script src="../js/native-bridge.js"></script>
+<script src="../js/nav.js"></script>
+<script src="../js/keys.js"></script>
+<script src="../js/app.js"></script>
+<script src="playlist-detail.js"></script>
+</body></html>

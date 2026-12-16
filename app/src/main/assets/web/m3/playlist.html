@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta name="theme-color" content="#F9F9FF"/>
+<style>html,body{background:#F9F9FF;}</style>
+<meta content="width=960, initial-scale=1.0" name="viewport"/>
+<title>VINYLLA TV - 歌单</title>
+
+<link href="fonts/fonts.css" rel="stylesheet"/>
+<link rel="stylesheet" href="type-scale.css"/>
+<style>
+    body { margin:0; padding:0; background-color:#f9f9ff; font-family:'Plus Jakarta Sans','Noto Sans SC','Microsoft YaHei','Droid Sans Fallback',sans-serif; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24; }
+.tv-card-surface { box-shadow: 0 2px 8px rgba(18,28,45,0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9); }
+/* 4×2 卡片在 960×540 下第二行会顶到播放条：给网格一个可见高度，焦点按 key 算 offset 滚动（不改卡片数值） */
+.tv-grid-scroll { max-height: 800px; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; padding: 20px; margin: -20px; box-sizing: border-box; }
+.tv-grid-scroll::-webkit-scrollbar { width: 0; height: 0; }
+    .tv-now-playing-bar { box-shadow: 0 -2px 8px rgba(18,28,45,0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9); }
+    /* 平台 chip 选中态：深主色底 + 纯白字（避免白字落在浅底上看不清） */
+    #chips .filter-chip[aria-current="true"], #chips .filter-chip.on {
+      background:#5B6BFF !important; color:#FFFFFF !important; border-color:#5B6BFF !important;
+    }
+    #chips .filter-chip[aria-current="true"] *, #chips .filter-chip.on * { color:#FFFFFF !important; }
+    #chips { gap:20px !important; }
+    #chips .filter-chip { padding-left:16px !important; padding-right:16px !important; white-space:nowrap !important; flex-shrink:0; }
+  </style>
+<style>
+/* 落地舞台（与 home 同一套）：设计 1920×1080 原样绘制，显式 scale(.5) → 960×540 */
+html, body { width: 960px; height: 540px; margin: 0; padding: 0; overflow: hidden; background: #f9f9ff;
+  font-family: 'Outfit','Noto Sans SC','Microsoft YaHei','Droid Sans Fallback',sans-serif; }
+#viewport { width: 960px; height: 540px; overflow: hidden; position: relative; }
+#stage { width: 1920px; height: 1080px; transform: scale(.5); transform-origin: top left; overflow: hidden; }
+/* min-h-screen 在 540 视口里只有 540 → 舞台内按设计稿 1080 算 */
+#stage .min-h-screen { min-height: 1080px !important; }
+#stage [data-focused="true"] { outline: 4px solid #7C8BFF !important; outline-offset: 4px !important; box-shadow: 0 0 0 2px #FFFFFF, 0 0 12px 4px rgba(124,139,255,.60) !important; }
+#rail nav > a[data-focused="true"], #stage footer button[data-focused="true"], #kbd-panel .kbd-key[data-focused="true"], #stage .filter-chip[data-focused="true"], #stage button[data-ctl][data-focused="true"], #stage button[data-act][data-focused="true"], #stage #ly-back[data-focused="true"] { transform: scale(1.04); transform-origin: center; }
+#stage .is-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 60px 0; }
+</style>
+<link rel="stylesheet" href="tailwind.build.css"/>
+</head>
+<body data-page="playlist" class="bg-surface text-on-surface min-h-screen antialiased selection:bg-primary selection:text-on-primary">
+<div id="viewport"><div id="stage">
+<aside class="fixed left-0 top-0 h-full w-[220px] flex flex-col justify-between p-6 z-40 bg-surface-container-low">
+<div>
+<div class="mb-10 px-2">
+<div class="font-headline-md text-headline-md text-on-surface whitespace-nowrap">VINYLLA TV</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant mt-1">Hi-Fi Music</div>
+</div>
+<nav aria-label="主导航" class="flex flex-col gap-2">
+<a class="flex items-center gap-3 text-on-surface-variant rounded-full px-4 py-3 font-label-lg text-label-lg hover:bg-surface-container focus:ring-4 focus:ring-primary focus:ring-offset-4 outline-none transition-colors" href="#" data-nav="home">
+<span class="material-symbols-outlined">home</span>
+<span>首页</span>
+</a>
+<a class="flex items-center gap-3 text-on-surface-variant rounded-full px-4 py-3 font-label-lg text-label-lg hover:bg-surface-container focus:ring-4 focus:ring-primary focus:ring-offset-4 outline-none transition-colors" href="#" data-nav="hot">
+<span class="material-symbols-outlined">local_fire_department</span>
+<span>热门单曲</span>
+</a>
+<a aria-current="page" class="flex items-center gap-3 bg-primary text-on-primary rounded-full px-4 py-3 font-label-lg text-label-lg focus:ring-4 focus:ring-primary focus:ring-offset-4 outline-none transition-colors" href="#" data-nav="playlist">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">queue_music</span>
+<span>歌单</span>
+</a>
+<a class="flex items-center gap-3 text-on-surface-variant rounded-full px-4 py-3 font-label-lg text-label-lg hover:bg-surface-container focus:ring-4 focus:ring-primary focus:ring-offset-4 outline-none transition-colors" href="#" data-nav="search">
+<span class="material-symbols-outlined">search</span>
+<span>搜索</span>
+</a>
+<a class="flex items-center gap-3 text-on-surface-variant rounded-full px-4 py-3 font-label-lg text-label-lg hover:bg-surface-container focus:ring-4 focus:ring-primary focus:ring-offset-4 outline-none transition-colors" href="#" data-nav="settings">
+<span class="material-symbols-outlined">settings</span>
+<span>设置</span>
+</a>
+</nav>
+</div>
+<div class="rail-status px-4 py-3 rounded-xl bg-surface-container border border-outline-variant flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">graphic_eq</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Hi-Fi 无损输出</span>
+</div>
+</aside>
+<main class="ml-[220px] min-h-screen px-margin pt-margin pb-36 bg-surface">
+<header class="mb-space-md">
+<h1 class="font-headline-lg text-headline-lg text-on-surface">歌单</h1>
+</header>
+<section aria-label="平台筛选" class="flex items-center gap-3 mb-space-lg">
+<button class="filter-chip rounded-full px-6 py-2.5 font-label-lg text-label-lg bg-primary text-on-primary focus:ring-4 focus:ring-primary focus:ring-offset-4 outline-none transition-colors" data-filter="all" type="button">全部</button>
+<button class="filter-chip rounded-full px-6 py-2.5 font-label-lg text-label-lg bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-container-high focus:ring-4 focus:ring-primary focus:ring-offset-4 outline-none transition-colors" data-filter="tx" type="button">QQ音乐</button>
+<button class="filter-chip rounded-full px-6 py-2.5 font-label-lg text-label-lg bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-container-high focus:ring-4 focus:ring-primary focus:ring-offset-4 outline-none transition-colors" data-filter="kw" type="button">酷我</button>
+<button class="filter-chip rounded-full px-6 py-2.5 font-label-lg text-label-lg bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-container-high focus:ring-4 focus:ring-primary focus:ring-offset-4 outline-none transition-colors" data-filter="kg" type="button">酷狗</button>
+<button class="filter-chip rounded-full px-6 py-2.5 font-label-lg text-label-lg bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-container-high focus:ring-4 focus:ring-primary focus:ring-offset-4 outline-none transition-colors" data-filter="mg" type="button">咪咕</button>
+<button class="filter-chip rounded-full px-6 py-2.5 font-label-lg text-label-lg bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-container-high focus:ring-4 focus:ring-primary focus:ring-offset-4 outline-none transition-colors" data-filter="favorites" type="button">收藏</button>
+<button class="filter-chip rounded-full px-6 py-2.5 font-label-lg text-label-lg bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-container-high focus:ring-4 focus:ring-primary focus:ring-offset-4 outline-none transition-colors" data-filter="recent" type="button">最近</button>
+</section>
+<section aria-label="精选歌单" id="pl-grid" class="grid grid-cols-4 gap-gutter tv-grid-scroll relative">
+<article class="playlist-card tv-card-surface bg-surface-container rounded-[20px] p-space-md cursor-pointer outline-none transition-transform duration-200" tabindex="-1" data-idx="0">
+<div class="aspect-square w-full rounded-[12px] overflow-hidden mb-4 bg-surface-container-high"><img class="w-full h-full object-cover" src="img/p1.jpg" onerror="this.style.display='none'"/></div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface line-clamp-2">午后客厅爵士：慵懒黑胶时光</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-2">32 首 · 12.5 万播放</p>
+</article>
+<article class="playlist-card tv-card-surface bg-surface-container rounded-[20px] p-space-md cursor-pointer outline-none transition-transform duration-200" tabindex="-1" data-idx="1">
+<div class="aspect-square w-full rounded-[12px] overflow-hidden mb-4 bg-surface-container-high"><img class="w-full h-full object-cover" src="img/p2.jpg" onerror="this.style.display='none'"/></div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface line-clamp-2">华语独立民谣：城市漫步指南</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-2">45 首 · 28.4 万播放</p>
+</article>
+<article class="playlist-card tv-card-surface bg-surface-container rounded-[20px] p-space-md cursor-pointer outline-none transition-transform duration-200" tabindex="-1" data-idx="2">
+<div class="aspect-square w-full rounded-[12px] overflow-hidden mb-4 bg-surface-container-high"><img class="w-full h-full object-cover" src="img/p3.jpg" onerror="this.style.display='none'"/></div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface line-clamp-2">清晨唤醒：轻快原声吉他精选</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-2">28 首 · 9.8 万播放</p>
+</article>
+<article class="playlist-card tv-card-surface bg-surface-container rounded-[20px] p-space-md cursor-pointer outline-none transition-transform duration-200" tabindex="-1" data-idx="3">
+<div class="aspect-square w-full rounded-[12px] overflow-hidden mb-4 bg-surface-container-high"><img class="w-full h-full object-cover" src="img/p4.jpg" onerror="this.style.display='none'"/></div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface line-clamp-2">日系 City Pop：微风与霓虹</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-2">38 首 · 41.2 万播放</p>
+</article>
+<article class="playlist-card tv-card-surface bg-surface-container rounded-[20px] p-space-md cursor-pointer outline-none transition-transform duration-200" tabindex="-1" data-idx="4">
+<div class="aspect-square w-full rounded-[12px] overflow-hidden mb-4 bg-surface-container-high"><img class="w-full h-full object-cover" src="img/c1.jpg" onerror="this.style.display='none'"/></div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface line-clamp-2">深夜书房：新古典钢琴独奏集</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-2">24 首 · 18.7 万播放</p>
+</article>
+<article class="playlist-card tv-card-surface bg-surface-container rounded-[20px] p-space-md cursor-pointer outline-none transition-transform duration-200" tabindex="-1" data-idx="5">
+<div class="aspect-square w-full rounded-[12px] overflow-hidden mb-4 bg-surface-container-high"><img class="w-full h-full object-cover" src="img/c2.jpg" onerror="this.style.display='none'"/></div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface line-clamp-2">周末派对：电子合成器浪潮</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-2">50 首 · 63.1 万播放</p>
+</article>
+<article class="playlist-card tv-card-surface bg-surface-container rounded-[20px] p-space-md cursor-pointer outline-none transition-transform duration-200" tabindex="-1" data-idx="6">
+<div class="aspect-square w-full rounded-[12px] overflow-hidden mb-4 bg-surface-container-high"><img class="w-full h-full object-cover" src="img/c3.jpg" onerror="this.style.display='none'"/></div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface line-clamp-2">专注工作流：无词氛围纯音乐</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-2">36 首 · 22.9 万播放</p>
+</article>
+<article class="playlist-card tv-card-surface bg-surface-container rounded-[20px] p-space-md cursor-pointer outline-none transition-transform duration-200" tabindex="-1" data-idx="7">
+<div class="aspect-square w-full rounded-[12px] overflow-hidden mb-4 bg-surface-container-high"><img class="w-full h-full object-cover" src="img/c4.jpg" onerror="this.style.display='none'"/></div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface line-clamp-2">港台金曲：九十年代黄金岁月</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-2">40 首 · 89.6 万播放</p>
+</article>
+</section>
+</main>
+<footer class="fixed bottom-0 left-[220px] right-0 z-30 bg-surface-container rounded-t-[20px] tv-now-playing-bar px-12 py-4 flex items-center justify-between gap-8">
+<div class="flex items-center gap-4 min-w-[260px]">
+<div class="w-14 h-14 rounded-xl overflow-hidden bg-surface-container-high shrink-0"><img class="w-full h-full object-cover" id="np-cover" src="img/now.jpg" onerror="this.style.display='none'"/></div>
+<div class="min-w-0">
+<div class="font-label-lg text-label-lg text-on-surface truncate" id="np-title">未在播放</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant truncate" id="np-artist">—</div>
+</div>
+</div>
+<div class="flex-1 max-w-2xl flex items-center gap-4">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums" id="np-elapsed">00:00</span>
+<div class="relative flex-1 h-1.5 bg-outline-variant rounded-full overflow-visible cursor-pointer">
+<div class="absolute left-0 top-0 h-full w-0 bg-primary rounded-full" id="np-fill"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums" id="np-total">00:00</span>
+</div>
+<div class="flex items-center gap-3">
+<button aria-label="上一首" class="w-11 h-11 rounded-full bg-surface-container-low text-on-surface border border-outline-variant flex items-center justify-center hover:bg-surface-container-high focus:ring-4 focus:ring-primary focus:ring-offset-4 outline-none transition-colors" type="button" data-ctl="prev">
+<span class="material-symbols-outlined">skip_previous</span>
+</button>
+<button aria-label="播放" class="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center hover:bg-primary-container focus:ring-4 focus:ring-primary focus:ring-offset-4 outline-none transition-colors" id="play-pause-btn" type="button" data-ctl="toggle">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</button>
+<button aria-label="下一首" class="w-11 h-11 rounded-full bg-surface-container-low text-on-surface border border-outline-variant flex items-center justify-center hover:bg-surface-container-high focus:ring-4 focus:ring-primary focus:ring-offset-4 outline-none transition-colors" type="button" data-ctl="next">
+<span class="material-symbols-outlined">skip_next</span>
+</button>
+</div>
+</footer>
+</div></div>
+<script src="../js/native-bridge.js"></script>
+<script src="../js/nav.js"></script>
+<script src="../js/keys.js"></script>
+<script src="../js/app.js"></script>
+<script src="m3-rail.js"></script>
+<script src="playlist.js"></script>
+</body></html>

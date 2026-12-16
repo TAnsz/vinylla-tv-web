@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"/>
+<style>
+  * { margin:0; box-sizing:border-box; }
+  body { width:512px; height:512px; overflow:hidden; background:#F6F7FC; font-family:'Space Grotesk','Segoe UI',Arial,sans-serif; }
+  .blob { position:absolute; border-radius:9999px; }
+  .b1 { width:420px;height:420px;top:-190px;left:-110px;background:#B9CBFF;opacity:.5; }
+  .b2 { width:360px;height:360px;bottom:-180px;right:-90px;background:#D3BDFF;opacity:.45; }
+  .b3 { width:260px;height:260px;bottom:-110px;left:180px;background:#A8EFE4;opacity:.35; }
+  .stage { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:26px; }
+  .dot { width:236px;height:236px;border-radius:9999px;
+    background:linear-gradient(135deg,#5B6BFF,#8B7BFF);
+    box-shadow:0 26px 60px rgba(91,107,255,.45), inset 0 8px 0 rgba(255,255,255,.5); }
+  .ring { position:absolute; width:296px;height:296px;border-radius:9999px;
+    border:6px solid rgba(91,107,255,.22); }
+  .wrap { position:relative; }
+  .word { font-size:64px; font-weight:700; letter-spacing:.02em; color:#1B2233; }
+</style></head>
+<body>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="stage">
+    <div class="wrap"><div class="ring"></div><div class="dot"></div></div>
+    <div class="word">vinylla</div>
+  </div>
+</body>
+</html>
